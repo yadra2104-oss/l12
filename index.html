@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рух тіла під дією кількох сил. Закон Архімеда</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a5276;
+            --secondary: #2980b9;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --gradient: linear-gradient(135deg, #1a5276, #2980b9);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.7;
+            color: var(--dark);
+            background: #f5f7fa;
+        }
+
+        /* Header */
+        .header {
+            background: var(--gradient);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header .teacher-info {
+            margin-top: 15px;
+            font-size: 0.95em;
+            opacity: 0.85;
+            position: relative;
+            z-index: 1;
+            background: rgba(255,255,255,0.1);
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+        }
+
+        /* Navigation */
+        .nav {
+            background: var(--dark);
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .nav ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav li a {
+            color: white;
+            text-decoration: none;
+            padding: 15px 20px;
+            display: block;
+            transition: background 0.3s;
+            font-size: 0.9em;
+        }
+
+        .nav li a:hover {
+            background: var(--secondary);
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 35px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+        }
+
+        .section:hover {
+            transform: translateY(-2px);
+        }
+
+        .section h2 {
+            color: var(--primary);
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section h3 {
+            color: var(--secondary);
+            font-size: 1.3em;
+            margin: 20px 0 10px;
+        }
+
+        .section p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        /* Formula Box */
+        .formula-box {
+            background: linear-gradient(135deg, #eaf2f8, #d6eaf8);
+            border-left: 5px solid var(--secondary);
+            padding: 20px 25px;
+            margin: 20px 0;
+            border-radius: 0 10px 10px 0;
+            font-size: 1.1em;
+        }
+
+        .formula-box .formula {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: var(--primary);
+            text-align: center;
+            margin: 10px 0;
+            font-family: 'Times New Roman', serif;
+        }
+
+        .formula-box .description {
+            font-size: 0.9em;
+            color: #555;
+            margin-top: 10px;
+        }
+
+        /* Info Cards */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .info-card {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+            border-top: 4px solid var(--secondary);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .info-card h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .info-card.medical {
+            border-top-color: var(--accent);
+        }
+
+        .info-card.medical h4 {
+            color: var(--accent);
+        }
+
+        /* Interactive Simulation */
+        .simulation-container {
+            background: linear-gradient(180deg, #87CEEB 0%, #4a90d9 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            position: relative;
+            min-height: 400px;
+            overflow: hidden;
+        }
+
+        .water-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto;
+            background: linear-gradient(180deg, rgba(41, 128, 185, 0.3) 0%, rgba(41, 128, 185, 0.7) 100%);
+            border: 3px solid rgba(255,255,255,0.5);
+            border-radius: 0 0 15px 15px;
+            overflow: hidden;
+        }
+
+        .water-level {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 70%;
+            background: linear-gradient(180deg, rgba(52, 152, 219, 0.6), rgba(41, 128, 185, 0.9));
+            transition: height 0.5s;
+        }
+
+        .floating-object {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: var(--warning);
+            border-radius: 50%;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: top 1s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 0.8em;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .control-group {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .control-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+
+        .control-group input[type="range"] {
+            width: 100%;
+            margin: 10px 0;
+            accent-color: var(--secondary);
+        }
+
+        .control-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--secondary);
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .value-display {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--secondary);
+            text-align: center;
+            margin-top: 5px;
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #d5f5e3, #abebc6);
+            border: 2px solid var(--success);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .result-box h4 {
+            color: var(--success);
+            margin-bottom: 10px;
+        }
+
+        .result-box .result-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        /* Calculator */
+        .calculator {
+            background: var(--light);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .calc-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .calc-row label {
+            min-width: 200px;
+            font-weight: 500;
+        }
+
+        .calc-row input {
+            flex: 1;
+            min-width: 150px;
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .calc-row input:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+
+        .btn {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12, #f1c40f);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        /* Tasks */
+        .task {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 5px solid var(--warning);
+        }
+
+        .task h4 {
+            color: var(--warning);
+            margin-bottom: 10px;
+        }
+
+        .task .solution {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border: 1px solid #ddd;
+        }
+
+        .task .solution.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Quiz */
+        .quiz-question {
+            background: var(--light);
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .quiz-question h4 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .quiz-options {
+            list-style: none;
+        }
+
+        .quiz-options li {
+            padding: 12px 20px;
+            margin: 8px 0;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quiz-options li:hover {
+            border-color: var(--secondary);
+            background: #eaf2f8;
+        }
+
+        .quiz-options li.correct {
+            background: #d5f5e3;
+            border-color: var(--success);
+        }
+
+        .quiz-options li.incorrect {
+            background: #fadbd8;
+            border-color: var(--accent);
+        }
+
+        .quiz-options li.disabled {
+            pointer-events: none;
+        }
+
+        .quiz-feedback {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            display: none;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 0;
+        }
+
+        .tab-btn {
+            padding: 12px 25px;
+            background: var(--light);
+            border: none;
+            border-radius: 10px 10px 0 0;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+
+        .tab-btn.active {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 25px;
+            background: white;
+            border-radius: 0 10px 10px 10px;
+            border: 2px solid var(--secondary);
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: #ddd;
+            border-radius: 10px;
+            height: 20px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--gradient);
+            border-radius: 10px;
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.75em;
+            font-weight: bold;
+        }
+
+        /* Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .data-table th {
+            background: var(--primary);
+            color: white;
+            padding: 12px 15px;
+            text-align: center;
+        }
+
+        .data-table td {
+            padding: 10px 15px;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+
+        .data-table tr:nth-child(even) {
+            background: var(--light);
+        }
+
+        .data-table tr:hover {
+            background: #d6eaf8;
+        }
+
+        /* Accordion */
+        .accordion-item {
+            margin: 10px 0;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #ddd;
+        }
+
+        .accordion-header {
+            background: var(--light);
+            padding: 15px 20px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s;
+        }
+
+        .accordion-header:hover {
+            background: #d6eaf8;
+        }
+
+        .accordion-header .arrow {
+            transition: transform 0.3s;
+        }
+
+        .accordion-header.active .arrow {
+            transform: rotate(180deg);
+        }
+
+        .accordion-body {
+            padding: 0 20px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s, padding 0.3s;
+        }
+
+        .accordion-body.show {
+            padding: 20px;
+            max-height: 1000px;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 30px;
+            margin-top: 40px;
+        }
+
+        .footer p {
+            margin: 5px 0;
+            opacity: 0.8;
+        }
+
+        /* Animations */
+        .bounce {
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .section {
+                padding: 20px;
+            }
+
+            .nav ul {
+                flex-direction: column;
+            }
+
+            .nav li a {
+                padding: 10px 15px;
+                text-align: center;
+            }
+
+            .controls {
+                grid-template-columns: 1fr;
+            }
+
+            .calc-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .calc-row label {
+                min-width: auto;
+            }
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            border-bottom: 2px dotted var(--secondary);
+            cursor: help;
+        }
+
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 8px 12px;
+            border-radius: 6px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.85em;
+            white-space: nowrap;
+        }
+
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Highlight */
+        .highlight {
+            background: linear-gradient(120deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        /* Steps */
+        .steps {
+            counter-reset: step;
+        }
+
+        .step {
+            position: relative;
+            padding: 15px 15px 15px 60px;
+            margin: 10px 0;
+            background: var(--light);
+            border-radius: 8px;
+        }
+
+        .step::before {
+            counter-increment: step;
+            content: counter(step);
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 35px;
+            height: 35px;
+            background: var(--secondary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* Vector diagram */
+        .vector-diagram {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .vector-diagram svg {
+            max-width: 100%;
+        }
+
+        /* Score display */
+        .score-display {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: var(--primary);
+            text-align: center;
+            padding: 15px;
+            background: var(--light);
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .emoji-large {
+            font-size: 2em;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <h1>⚛️ Рух тіла під дією кількох сил</h1>
+        <p class="subtitle">Закон Архімеда. Розв'язування задач</p>
+        <p class="subtitle">Фізика • 1 курс • Медичний коледж</p>
+        <div class="teacher-info">
+            👨‍🏫 Підготував викладач фізики і астрономії <strong>Анікушин Роман Сергійович</strong>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <ul>
+            <li><a href="#theory">📖 Теорія</a></li>
+            <li><a href="#archimedes">🌊 Закон Архімеда</a></li>
+            <li><a href="#simulation">🔬 Симуляція</a></li>
+            <li><a href="#medical">🏥 У медицині</a></li>
+            <li><a href="#calculator">🧮 Калькулятор</a></li>
+            <li><a href="#tasks">📝 Задачі</a></li>
+            <li><a href="#quiz">✅ Тест</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+
+        <!-- Theory Section -->
+        <section id="theory" class="section">
+            <h2>📖 Теоретичні основи</h2>
+            
+            <h3>Рух тіла під дією кількох сил</h3>
+            <p>У природі та медицині тіла рідко рухаються під дією лише однієї сили. Зазвичай на тіло одночасно діє кілька сил: сила тяжіння, сила нормальної реакції опори, сила тертя, сила Архімеда, сила тяги тощо.</p>
+
+            <div class="formula-box">
+                <div class="formula">F⃗<sub>рез</sub> = F⃗₁ + F⃗₂ + F⃗₃ + ... + F⃗ₙ</div>
+                <div class="description">Рівнодійна сила — векторна сума всіх сил, що діють на тіло</div>
+            </div>
+
+            <div class="formula-box">
+                <div class="formula">F⃗<sub>рез</sub> = m · a⃗</div>
+                <div class="description"><strong>Другий закон Ньютона:</strong> прискорення тіла прямо пропорційне рівнодійній силі та обернено пропорційне масі тіла</div>
+            </div>
+
+            <h3>Алгоритм розв'язування задач</h3>
+            <div class="steps">
+                <div class="step">Визначити всі сили, що діють на тіло, та зобразити їх на рисунку</div>
+                <div class="step">Вибрати систему координат (вісь Ох та Оу)</div>
+                <div class="step">Записати другий закон Ньютона у векторній формі</div>
+                <div class="step">Спроектувати рівняння на обрані осі координат</div>
+                <div class="step">Розв'язати отриману систему рівнянь</div>
+                <div class="step">Перевірити розмірність та фізичний зміст відповіді</div>
+            </div>
+
+            <h3>Умови рівноваги та руху</h3>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h4>⚖️ Рівновага (a = 0)</h4>
+                    <p>Якщо F<sub>рез</sub> = 0, тіло перебуває у стані спокою або рухається рівномірно прямолінійно.</p>
+                </div>
+                <div class="info-card">
+                    <h4>🚀 Прискорений рух (a ≠ 0)</h4>
+                    <p>Якщо F<sub>рез</sub> ≠ 0, тіло рухається з прискоренням у напрямку рівнодійної сили.</p>
+                </div>
+                <div class="info-card">
+                    <h4>🔄 Рівномірний рух по колу</h4>
+                    <p>Рівнодійна сила напрямлена до центру кола (доцентрове прискорення).</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Archimedes Section -->
+        <section id="archimedes" class="section">
+            <h2>🌊 Закон Архімеда</h2>
+
+            <p><strong>Закон Архімеда</strong> — один із фундаментальних законів гідростатики, відкритий давньогрецьким вченим Архімедом у III ст. до н.е.</p>
+
+            <div class="formula-box">
+                <div class="formula">F<sub>A</sub> = ρ<sub>р</sub> · g · V<sub>зан</sub></div>
+                <div class="description">
+                    <strong>де:</strong><br>
+                    F<sub>A</sub> — виштовхувальна (архімедова) сила, Н<br>
+                    ρ<sub>р</sub> — густина рідини (або газу), кг/м³<br>
+                    g — прискорення вільного падіння (≈ 9,8 м/с²)<br>
+                    V<sub>зан</sub> — об'єм зануреної частини тіла, м³
+                </div>
+            </div>
+
+            <div class="formula-box">
+                <div class="formula">F<sub>A</sub> = m<sub>витісн. рідини</sub> · g = P<sub>витісн. рідини</sub></div>
+                <div class="description">Виштовхувальна сила дорівнює вазі рідини, витісненої тілом</div>
+            </div>
+
+            <h3>Умови плавання тіл</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Умова</th>
+                        <th>Співвідношення густин</th>
+                        <th>Поведінка тіла</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>F<sub>A</sub> > mg</td>
+                        <td>ρ<sub>тіла</sub> < ρ<sub>рідини</sub></td>
+                        <td>🔼 Тіло спливає</td>
+                    </tr>
+                    <tr>
+                        <td>F<sub>A</sub> = mg</td>
+                        <td>ρ<sub>тіла</sub> = ρ<sub>рідини</sub></td>
+                        <td>⚖️ Тіло плаває (нейтральна плавучість)</td>
+                    </tr>
+                    <tr>
+                        <td>F<sub>A</sub> < mg</td>
+                        <td>ρ<sub>тіла</sub> > ρ<sub>рідини</sub></td>
+                        <td>🔽 Тіло тоне</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Сили, що діють на тіло в рідині</h3>
+            <div class="vector-diagram">
+                <svg width="300" height="250" viewBox="0 0 300 250">
+                    <!-- Water -->
+                    <rect x="50" y="80" width="200" height="150" fill="#3498db" opacity="0.3" rx="5"/>
+                    <text x="150" y="70" text-anchor="middle" font-size="12" fill="#2c3e50">Повітря</text>
+                    <text x="150" y="100" text-anchor="middle" font-size="12" fill="#2980b9">Рідина</text>
+                    
+                    <!-- Object -->
+                    <circle cx="150" cy="155" r="35" fill="#f39c12" stroke="#e67e22" stroke-width="2"/>
+                    <text x="150" y="160" text-anchor="middle" font-size="11" fill="white" font-weight="bold">Тіло</text>
+                    
+                    <!-- Force of gravity (down) -->
+                    <line x1="150" y1="190" x2="150" y2="240" stroke="#e74c3c" stroke-width="3" marker-end="url(#arrowRed)"/>
+                    <text x="165" y="225" font-size="12" fill="#e74c3c" font-weight="bold">mg</text>
+                    
+                    <!-- Archimedes force (up) -->
+                    <line x1="150" y1="120" x2="150" y2="70" stroke="#27ae60" stroke-width="3" marker-end="url(#arrowGreen)"/>
+                    <text x="165" y="85" font-size="12" fill="#27ae60" font-weight="bold">F_A</text>
+                    
+                    <!-- Arrows markers -->
+                    <defs>
+                        <marker id="arrowRed" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+                            <polygon points="0 0, 10 3.5, 0 7" fill="#e74c3c"/>
+                        </marker>
+                        <marker id="arrowGreen" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+                            <polygon points="0 0, 10 3.5, 0 7" fill="#27ae60"/>
+                        </marker>
+                    </defs>
+                </svg>
+            </div>
+
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    📜 Історична довідка: Як Архімед відкрив свій закон?
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="accordion-body">
+                    <p>За легендою, цар Сіракуз Гієрон II попросив Архімеда визначити, чи зроблена його корона з чистого золота, чи ювелір домішав срібло. Архімед довго думає над цим завданням, аж поки одного дня, занурюючись у ванну, не відчув виштовхувальну силу. Він зрозумів, що об'єм води, витісненої його тілом, дорівнює об'єму зануреної частини тіла.</p>
+                    <p>За переказом, Архімед вискочив з ванни з криком <em>"Еврика!"</em> (грец. — "Знайшов!") і побіг до царя. Порівнявши об'єми витісненої води короною та злитком золота тієї ж маси, він довів, що корона не є суцільно золотою.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Simulation -->
+        <section id="simulation" class="section">
+            <h2>🔬 Інтерактивна симуляція</h2>
+            <p>Дослідіть, як змінюється поведінка тіла в рідині залежно від його густини, об'єму та густини рідини.</p>
+
+            <div class="simulation-container">
+                <div class="water-container" id="waterContainer">
+                    <div class="water-level" id="waterLevel"></div>
+                    <div class="floating-object" id="floatingObject">Тіло</div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="control-group">
+                    <label>🟡 Густина тіла (ρ<sub>тіла</sub>):</label>
+                    <input type="range" id="densityBody" min="100" max="3000" value="800" step="50" oninput="updateSimulation()">
+                    <div class="value-display" id="densityBodyValue">800 кг/м³</div>
+                </div>
+                <div class="control-group">
+                    <label>🔵 Густина рідини (ρ<sub>р</sub>):</label>
+                    <select id="liquidDensity" onchange="updateSimulation()">
+                        <option value="700">Бензин (700 кг/м³)</option>
+                        <option value="800">Олія (800 кг/м³)</option>
+                        <option value="1000" selected>Вода (1000 кг/м³)</option>
+                        <option value="1030">Морська вода (1030 кг/м³)</option>
+                        <option value="1060">Кров людини (1060 кг/м³)</option>
+                        <option value="1350">Гліцерин (1260 кг/м³)</option>
+                        <option value="13600">Ртуть (13600 кг/м³)</option>
+                    </select>
+                    <div class="value-display" id="liquidDensityValue">1000 кг/м³</div>
+                </div>
+                <div class="control-group">
+                    <label>📐 Об'єм тіла (V):</label>
+                    <input type="range" id="volumeBody" min="0.0001" max="0.01" value="0.002" step="0.0001" oninput="updateSimulation()">
+                    <div class="value-display" id="volumeBodyValue">0.002 м³</div>
+                </div>
+            </div>
+
+            <div class="result-box" id="simResult">
+                <h4>📊 Результати розрахунку</h4>
+                <div id="simResultContent">
+                    <p>Сила тяжіння: <strong id="gravityForce">—</strong></p>
+                    <p>Сила Архімеда (макс.): <strong id="archForce">—</strong></p>
+                    <p>Стан тіла: <strong id="bodyState">—</strong></p>
+                    <p>Об'єм зануреної частини: <strong id="submergedVolume">—</strong></p>
+                </div>
+            </div>
+
+            <button class="btn" onclick="resetSimulation()">🔄 Скинути</button>
+        </section>
+
+        <!-- Medical Applications -->
+        <section id="medical" class="section">
+            <h2>🏥 Закон Архімеда у медицині</h2>
+            <p>Розуміння закону Архімеда є надзвичайно важливим для медичних працівників. Ось основні приклади застосування:</p>
+
+            <div class="info-grid">
+                <div class="info-card medical">
+                    <h4>🩸 Гідростатика крові</h4>
+                    <p>Кров має густину ≈ 1060 кг/м³. Еритроцити (ρ ≈ 1090 кг/м³) повільно осідають у плазмі (ρ ≈ 1025 кг/м³). Швидкість осідання еритроцитів (ШОЕ) — важливий діагностичний показник.</p>
+                </div>
+                <div class="info-card medical">
+                    <h4>💉 Інфузійна терапія</h4>
+                    <p>Фізіологічний розчин (0,9% NaCl) має густину, близьку до плазми крові. Це забезпечує ізотонічність — еритроцити не набухають і не зморщуються.</p>
+                </div>
+                <div class="info-card medical">
+                    <h4>🫁 Дихання та плавучість</h4>
+                    <p>Легені людини мають густину меншу за воду (≈ 300 кг/м³). Саме тому людина може плавати. При заповненні легень водою (утоплення) плавучість зникає.</p>
+                </div>
+                <div class="info-card medical">
+                    <h4>🦴 Остеопороз</h4>
+                    <p>Густина кісткової тканини в нормі ≈ 1800 кг/м³. При остеопорозі вона зменшується. Денситометрія вимірює густину кісток для діагностики.</p>
+                </div>
+                <div class="info-card medical">
+                    <h4>🏊 Гідротерапія</h4>
+                    <p>У воді вага тіла зменшується на величину сили Архімеда. Це використовується для реабілітації пацієнтів з травмами опорно-рухового апарату.</p>
+                </div>
+                <div class="info-card medical">
+                    <h4>🧪 Лабораторна діагностика</h4>
+                    <p>Центрифугування крові використовує різницю густин компонентів: еритроцити осідають, плазма залишається зверху. Архімедова сила визначає швидкість розшарування.</p>
+                </div>
+            </div>
+
+            <h3>Задача медичного змісту</h3>
+            <div class="task">
+                <h4>🏥 Задача: Визначення об'єму крові</h4>
+                <p>Для визначення об'єму циркулюючої крові пацієнту ввели 5 мл розчину барвника з концентрацією 10 мг/мл. Після перемішування концентрація барвника в крові склала 0,01 мг/мл. Визначте об'єм крові пацієнта.</p>
+                <button class="btn btn-warning" onclick="toggleSolution(this)">Показати розв'язок</button>
+                <div class="solution">
+                    <p><strong>Дано:</strong> V₁ = 5 мл = 5·10⁻⁶ м³; C₁ = 10 мг/мл; C₂ = 0,01 мг/мл</p>
+                    <p><strong>Знайти:</strong> V<sub>крові</sub></p>
+                    <p><strong>Розв'язання:</strong></p>
+                    <p>За законом збереження маси барвника:</p>
+                    <p>C₁ · V₁ = C₂ · (V₁ + V<sub>крові</sub>)</p>
+                    <p>Оскільки V₁ << V<sub>крові</sub>:</p>
+                    <p>V<sub>крові</sub> ≈ C₁ · V₁ / C₂ = 10 · 5 / 0,01 = <strong>5000 мл = 5 л</strong></p>
+                    <p><strong>Відповідь:</strong> об'єм крові пацієнта ≈ 5 л (що відповідає нормі для дорослої людини).</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Calculator -->
+        <section id="calculator" class="section">
+            <h2>🧮 Калькулятор сили Архімеда</h2>
+            <p>Введіть параметри для розрахунку виштовхувальної сили та умов плавання тіла.</p>
+
+            <div class="calculator">
+                <div class="calc-row">
+                    <label>Густина рідини ρ<sub>р</sub> (кг/м³):</label>
+                    <input type="number" id="calcLiquidDensity" value="1000" min="1" step="10">
+                </div>
+                <div class="calc-row">
+                    <label>Густина тіла ρ<sub>т</sub> (кг/м³):</label>
+                    <input type="number" id="calcBodyDensity" value="800" min="1" step="10">
+                </div>
+                <div class="calc-row">
+                    <label>Об'єм тіла V (м³):</label>
+                    <input type="number" id="calcVolume" value="0.005" min="0.00001" step="0.001">
+                </div>
+                <div class="calc-row">
+                    <label>Прискорення g (м/с²):</label>
+                    <input type="number" id="calcG" value="9.8" min="1" max="25" step="0.1">
+                </div>
+                <button class="btn btn-success" onclick="calculateArchimedes()">🔢 Розрахувати</button>
+                <button class="btn btn-danger" onclick="clearCalculator()">🗑️ Очистити</button>
+            </div>
+
+            <div class="result-box" id="calcResult" style="display:none;">
+                <h4>📊 Результати розрахунку</h4>
+                <div id="calcResultContent"></div>
+            </div>
+        </section>
+
+        <!-- Tasks Section -->
+        <section id="tasks" class="section">
+            <h2>📝 Розв'язування задач</h2>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="openTab(event, 'tab1')">Задача 1 (базова)</button>
+                <button class="tab-btn" onclick="openTab(event, 'tab2')">Задача 2 (середня)</button>
+                <button class="tab-btn" onclick="openTab(event, 'tab3')">Задача 3 (складна)</button>
+                <button class="tab-btn" onclick="openTab(event, 'tab4')">Задача 4 (медична)</button>
+            </div>
+
+            <div id="tab1" class="tab-content active">
+                <div class="task">
+                    <h4>📌 Задача 1: Тіло у воді</h4>
+                    <p>Дерев'яний кубик з густиною 600 кг/м³ і ребром 10 см плаває у воді (ρ = 1000 кг/м³). Визначте:</p>
+                    <p>а) силу Архімеда, що діє на кубик;</p>
+                    <p>б) об'єм зануреної частини;</p>
+                    <p>в) частку об'єму, що знаходиться під водою.</p>
+                    <button class="btn btn-warning" onclick="toggleSolution(this)">Показати розв'язок</button>
+                    <div class="solution">
+                        <p><strong>Дано:</strong> ρ<sub>т</sub> = 600 кг/м³; a = 10 см = 0,1 м; ρ<sub>р</sub> = 1000 кг/м³; g = 9,8 м/с²</p>
+                        <p><strong>Розв'язання:</strong></p>
+                        <p>1) Об'єм кубика: V = a³ = (0,1)³ = 0,001 м³</p>
+                        <p>2) Маса кубика: m = ρ<sub>т</sub> · V = 600 · 0,001 = 0,6 кг</p>
+                        <p>3) Сила тяжіння: F<sub>т</sub> = mg = 0,6 · 9,8 = <strong>5,88 Н</strong></p>
+                        <p>4) Умова плавання: F<sub>A</sub> = F<sub>т</sub> = <strong>5,88 Н</strong></p>
+                        <p>5) Об'єм зануреної частини:</p>
+                        <p>V<sub>зан</sub> = F<sub>A</sub> / (ρ<sub>р</sub> · g) = 5,88 / (1000 · 9,8) = <strong>0,0006 м³ = 600 см³</strong></p>
+                        <p>6) Частка зануреного об'єму:</p>
+                        <p>V<sub>зан</sub>/V = ρ<sub>т</sub>/ρ<sub>р</sub> = 600/1000 = <strong>0,6 = 60%</strong></p>
+                        <p><strong>Відповідь:</strong> F<sub>A</sub> = 5,88 Н; V<sub>зан</sub> = 600 см³; під водою 60% об'єму.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab2" class="tab-content">
+                <div class="task">
+                    <h4>📌 Задача 2: Тіло на похилій площині у рідині</h4>
+                    <p>Тіло масою 2 кг і об'ємом 0,001 м³ ковзає по похилій площині (кут α = 30°), повністю занурене у воду. Коефіцієнт тертя μ = 0,2. Визначте прискорення тіла.</p>
+                    <button class="btn btn-warning" onclick="toggleSolution(this)">Показати розв'язок</button>
+                    <div class="solution">
+                        <p><strong>Дано:</strong> m = 2 кг; V = 0,001 м³; α = 30°; μ = 0,2; ρ<sub>р</sub> = 1000 кг/м³; g = 9,8 м/с²</p>
+                        <p><strong>Розв'язання:</strong></p>
+                        <p>Сили: тяжіння mg, Архімеда F<sub>A</sub>, нормальна реакція N, тертя F<sub>тер</sub></p>
+                        <p>1) F<sub>A</sub> = ρ<sub>р</sub>gV = 1000 · 9,8 · 0,001 = 9,8 Н</p>
+                        <p>2) Ефективна вага: P = mg - F<sub>A</sub> = 2·9,8 - 9,8 = 9,8 Н</p>
+                        <p>3) Вісь Ох — вздовж площини, Оу — перпендикулярно:</p>
+                        <p>Оу: N = P·cos α = 9,8 · cos 30° = 9,8 · 0,866 = 8,49 Н</p>
+                        <p>Ох: P·sin α - F<sub>тер</sub> = ma</p>
+                        <p>F<sub>тер</sub> = μN = 0,2 · 8,49 = 1,7 Н</p>
+                        <p>4) a = (P·sin α - μN) / m = (9,8·0,5 - 1,7) / 2 = (4,9 - 1,7) / 2 = <strong>1,6 м/с²</strong></p>
+                        <p><strong>Відповідь:</strong> a = 1,6 м/с² (тіло ковзає вниз по площині).</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab3" class="tab-content">
+                <div class="task">
+                    <h4>📌 Задача 3: Куля на нитці у рідині</h4>
+                    <p>Куля об'ємом 500 см³ і густиною 2500 кг/м³ підвішена на нитці та повністю занурена у воду. Визначте силу натягу нитки. Що станеться, якщо нитку перерізати?</p>
+                    <button class="btn btn-warning" onclick="toggleSolution(this)">Показати розв'язок</button>
+                    <div class="solution">
+                        <p><strong>Дано:</strong> V = 500 см³ = 5·10⁻⁴ м³; ρ<sub>т</sub> = 2500 кг/м³; ρ<sub>р</sub> = 1000 кг/м³; g = 9,8 м/с²</p>
+                        <p><strong>Розв'язання:</strong></p>
+                        <p>Сили: mg (вниз), F<sub>A</sub> (вгору), T (вгору, натяг нитки)</p>
+                        <p>Умова рівноваги: T + F<sub>A</sub> = mg</p>
+                        <p>1) m = ρ<sub>т</sub>·V = 2500 · 5·10⁻⁴ = 1,25 кг</p>
+                        <p>2) mg = 1,25 · 9,8 = 12,25 Н</p>
+                        <p>3) F<sub>A</sub> = ρ<sub>р</sub>·g·V = 1000 · 9,8 · 5·10⁻⁴ = 4,9 Н</p>
+                        <p>4) T = mg - F<sub>A</sub> = 12,25 - 4,9 = <strong>7,35 Н</strong></p>
+                        <p>5) Якщо нитку перерізати:</p>
+                        <p>F<sub>рез</sub> = mg - F<sub>A</sub> = 7,35 Н (вниз)</p>
+                        <p>a = F<sub>рез</sub>/m = 7,35/1,25 = <strong>5,88 м/с²</strong> (вниз)</p>
+                        <p><strong>Відповідь:</strong> T = 7,35 Н; після перерізання нитки куля тоне з прискоренням 5,88 м/с².</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab4" class="tab-content">
+                <div class="task">
+                    <h4>📌 Задача 4: Медична — ареометр</h4>
+                    <p>Ареометр (прилад для вимірювання густини рідин) масою 50 г має циліндричну ніжку діаметром 1 см. У воді (ρ = 1000 кг/м³) він занурений на глибину h₁. У розчині для інфузій він занурився на 0,5 см менше. Визначте густину інфузійного розчину.</p>
+                    <button class="btn btn-warning" onclick="toggleSolution(this)">Показати розв'язок</button>
+                    <div class="solution">
+                        <p><strong>Дано:</strong> m = 50 г = 0,05 кг; d = 1 см = 0,01 м; ρ<sub>в</sub> = 1000 кг/м³; Δh = 0,5 см = 0,005 м</p>
+                        <p><strong>Розв'язання:</strong></p>
+                        <p>Умова плавання: F<sub>A</sub> = mg</p>
+                        <p>1) Площа перерізу ніжки: S = πd²/4 = π·(0,01)²/4 = 7,85·10⁻⁵ м²</p>
+                        <p>2) У воді: ρ<sub>в</sub>·g·V<sub>зан1</sub> = mg</p>
+                        <p>V<sub>зан1</sub> = m/ρ<sub>в</sub> = 0,05/1000 = 5·10⁻⁵ м³</p>
+                        <p>3) У розчині: ρ<sub>р</sub>·g·V<sub>зан2</sub> = mg</p>
+                        <p>V<sub>зан2</sub> = V<sub>зан1</sub> - S·Δh = 5·10⁻⁵ - 7,85·10⁻⁵·0,005</p>
+                        <p>V<sub>зан2</sub> = 5·10⁻⁵ - 3,93·10⁻⁷ = 4,96·10⁻⁵ м³</p>
+                        <p>4) ρ<sub>р</sub> = m/V<sub>зан2</sub> = 0,05/4,96·10⁻⁵ ≈ <strong>1008 кг/м³</strong></p>
+                        <p><strong>Відповідь:</strong> густина інфузійного розчину ≈ 1008 кг/м³ (що відповідає фізіологічному розчину NaCl).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz Section -->
+        <section id="quiz" class="section">
+            <h2>✅ Перевірте себе: Тест</h2>
+            <p>Оберіть правильну відповідь. Після відповіді ви побачите пояснення.</p>
+
+            <div class="progress-container">
+                <div class="progress-bar" id="quizProgress" style="width: 0%">0%</div>
+            </div>
+
+            <div class="score-display" id="scoreDisplay" style="display:none;">
+                <span id="scoreText"></span>
+            </div>
+
+            <!-- Question 1 -->
+            <div class="quiz-question" id="q1">
+                <h4>1. На тіло, повністю занурене у воду, діє сила Архімеда 10 Н. Яка маса витісненої води?</h4>
+                <ul class="quiz-options">
+                    <li onclick="checkAnswer(this, false, 1)">а) 10 кг</li>
+                    <li onclick="checkAnswer(this, true, 1)">б) ≈ 1,02 кг</li>
+                    <li onclick="checkAnswer(this, false, 1)">в) 98 кг</li>
+                    <li onclick="checkAnswer(this, false, 1)">г) 0,1 кг</li>
+                </ul>
+                <div class="quiz-feedback" id="feedback1"></div>
+            </div>
+
+            <!-- Question 2 -->
+            <div class="quiz-question" id="q2">
+                <h4>2. Тіло плаває у рідині. Яка умова рівноваги?</h4>
+                <ul class="quiz-options">
+                    <li onclick="checkAnswer(this, false, 2)">а) F<sub>A</sub> > mg</li>
+                    <li onclick="checkAnswer(this, true, 2)">б) F<sub>A</sub> = mg</li>
+                    <li onclick="checkAnswer(this, false, 2)">в) F<sub>A</sub> < mg</li>
+                    <li onclick="checkAnswer(this, false, 2)">г) F<sub>A</sub> = 0</li>
+                </ul>
+                <div class="quiz-feedback" id="feedback2"></div>
+            </div>
+
+            <!-- Question 3 -->
+            <div class="quiz-question" id="q3">
+                <h4>3. Густина еритроцитів ≈ 1090 кг/м³, плазми крові ≈ 1025 кг/м³. Що відбувається з еритроцитами у плазмі?</h4>
+                <ul class="quiz-options">
+                    <li onclick="checkAnswer(this, false, 3)">а) Спливають на поверхню</li>
+                    <li onclick="checkAnswer(this, true, 3)">б) Повільно осідають</li>
+                    <li onclick="checkAnswer(this, false, 3)">в) Залишаються нерухомими</li>
+                    <li onclick="checkAnswer(this, false, 3)">г) Розчиняються</li>
+                </ul>
+                <div class="quiz-feedback" id="feedback3"></div>
+            </div>
+
+            <!-- Question 4 -->
+            <div class="quiz-question" id="q4">
+                <h4>4. Тіло об'ємом 2·10⁻³ м³ повністю занурене у воду (ρ = 1000 кг/м³). Сила Архімеда дорівнює:</h4>
+                <ul class="quiz-options">
+                    <li onclick="checkAnswer(this, false, 4)">а) 2 Н</li>
+                    <li onclick="checkAnswer(this, false, 4)">б) 9,8 Н</li>
+                    <li onclick="checkAnswer(this, true, 4)">в) 19,6 Н</li>
+                    <li onclick="checkAnswer(this, false, 4)">г) 2000 Н</li>
+                </ul>
+                <div class="quiz-feedback" id="feedback4"></div>
+            </div>
+
+            <!-- Question 5 -->
+            <div class="quiz-question" id="q5">
+                <h4>5. Чому пацієнт у воді для гідротерапії відчуває зменшення ваги?</h4>
+                <ul class="quiz-options">
+                    <li onclick="checkAnswer(this, false, 5)">а) Зменшується маса тіла</li>
+                    <li onclick="checkAnswer(this, true, 5)">б) Діє виштовхувальна сила Архімеда</li>
+                    <li onclick="checkAnswer(this, false, 5)">в) Зменшується прискорення g</li>
+                    <li onclick="checkAnswer(this, false, 5)">г) Вода має нульову густину</li>
+                </ul>
+                <div class="quiz-feedback" id="feedback5"></div>
+            </div>
+
+            <!-- Question 6 -->
+            <div class="quiz-question" id="q6">
+                <h4>6. На тіло діють три сили: F₁ = 10 Н (вгору), F₂ = 15 Н (вниз), F₃ = 5 Н (вгору). Рівнодійна сила:</h4>
+                <ul class="quiz-options">
+                    <li onclick="checkAnswer(this, true, 6)">а) 0 Н — тіло у рівновазі</li>
+                    <li onclick="checkAnswer(this, false, 6)">б) 30 Н вгору</li>
+                    <li onclick="checkAnswer(this, false, 6)">в) 15 Н вниз</li>
+                    <li onclick="checkAnswer(this, false, 6)">г) 5 Н вгору</li>
+                </ul>
+                <div class="quiz-feedback" id="feedback6"></div>
+            </div>
+
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn" onclick="resetQuiz()">🔄 Пройти тест заново</button>
+            </div>
+        </section>
+
+        <!-- Summary -->
+        <section class="section">
+            <h2>📋 Підсумки уроку</h2>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h4>✅ Ви дізналися:</h4>
+                    <ul style="padding-left: 20px;">
+                        <li>Як знаходити рівнодійну кількох сил</li>
+                        <li>Формулювання та формулу закону Архімеда</li>
+                        <li>Умови плавання тіл</li>
+                        <li>Алгоритм розв'язування задач</li>
+                    </ul>
+                </div>
+                <div class="info-card medical">
+                    <h4>🏥 Медичне застосування:</h4>
+                    <ul style="padding-left: 20px;">
+                        <li>ШОЕ та густина компонентів крові</li>
+                        <li>Ізотонічність інфузійних розчинів</li>
+                        <li>Гідротерапія та реабілітація</li>
+                        <li>Принцип роботи ареометра</li>
+                    </ul>
+                </div>
+                <div class="info-card">
+                    <h4>📐 Ключові формули:</h4>
+                    <ul style="padding-left: 20px;">
+                        <li>F<sub>A</sub> = ρ<sub>р</sub> · g · V<sub>зан</sub></li>
+                        <li>F<sub>рез</sub> = m · a</li>
+                        <li>Умова плавання: F<sub>A</sub> = mg</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p><strong>Фізика і астрономія • Медичний коледж • 1 курс</strong></p>
+        <p>Тема: Рух тіла під дією кількох сил. Закон Архімеда. Розв'язування задач.</p>
+        <p>👨‍🏫 Підготував викладач фізики і астрономії <strong>Анікушин Роман Сергійович</strong></p>
+        <p style="margin-top: 15px; opacity: 0.6;">© 2026 | Інтерактивний навчальний матеріал</p>
+    </footer>
+
+    <script>
+        // ===== SIMULATION =====
+        function updateSimulation() {
+            const densityBody = parseFloat(document.getElementById('densityBody').value);
+            const liquidSelect = document.getElementById('liquidDensity');
+            const densityLiquid = parseFloat(liquidSelect.value);
+            const volume = parseFloat(document.getElementById('volumeBody').value);
+            const g = 9.8;
+
+            document.getElementById('densityBodyValue').textContent = densityBody + ' кг/м³';
+            document.getElementById('liquidDensityValue').textContent = densityLiquid + ' кг/м³';
+            document.getElementById('volumeBodyValue').textContent = volume.toFixed(4) + ' м³';
+
+            const mass = densityBody * volume;
+            const gravityForce = mass * g;
+            const maxArchForce = densityLiquid * g * volume;
+
+            let state, submergedFraction, objectTop;
+
+            if (densityBody < densityLiquid) {
+                state = "🔼 Тіло СПЛИВАЄ (ρ_тіла < ρ_рідини)";
+                submergedFraction = densityBody / densityLiquid;
+                objectTop = 30 + (1 - submergedFraction) * 100;
+            } else if (densityBody === densityLiquid) {
+                state = "⚖️ Тіло ПЛАВАЄ у товщі (ρ_тіла = ρ_рідини)";
+                submergedFraction = 1;
+                objectTop = 120;
+            } else {
+                state = "🔽 Тіло ТОНЕ (ρ_тіла > ρ_рідини)";
+                submergedFraction = 1;
+                objectTop = 200;
+            }
+
+            const submergedVolume = volume * submergedFraction;
+            const actualArchForce = densityLiquid * g * submergedVolume;
+
+            document.getElementById('gravityForce').textContent = gravityForce.toFixed(3) + ' Н';
+            document.getElementById('archForce').textContent = maxArchForce.toFixed(3) + ' Н';
+            document.getElementById('bodyState').textContent = state;
+            document.getElementById('submergedVolume').textContent = submergedVolume.toFixed(6) + ' м³ (' + (submergedFraction * 100).toFixed(1) + '%)';
+
+            const obj = document.getElementById('floatingObject');
+            obj.style.top = objectTop + 'px';
+
+            // Change object color based on state
+            if (densityBody < densityLiquid) {
+                obj.style.background = '#27ae60';
+            } else if (densityBody === densityLiquid) {
+                obj.style.background = '#f39c12';
+            } else {
+                obj.style.background = '#e74c3c';
+            }
+        }
+
+        function resetSimulation() {
+            document.getElementById('densityBody').value = 800;
+            document.getElementById('liquidDensity').value = '1000';
+            document.getElementById('volumeBody').value = 0.002;
+            updateSimulation();
+        }
+
+        // Initialize simulation
+        updateSimulation();
+
+        // ===== CALCULATOR =====
+        function calculateArchimedes() {
+            const rhoL = parseFloat(document.getElementById('calcLiquidDensity').value);
+            const rhoB = parseFloat(document.getElementById('calcBodyDensity').value);
+            const V = parseFloat(document.getElementById('calcVolume').value);
+            const g = parseFloat(document.getElementById('calcG').value);
+
+            if (!rhoL || !rhoB || !V || !g) {
+                alert('Будь ласка, заповніть усі поля!');
+                return;
+            }
+
+            const mass = rhoB * V;
+            const gravityF = mass * g;
+            const maxArchF = rhoL * g * V;
+
+            let state, submergedVol, archF;
+
+            if (rhoB < rhoL) {
+                state = "Тіло спливає і плаває на поверхні";
+                submergedVol = (rhoB / rhoL) * V;
+                archF = gravityF;
+            } else if (rhoB === rhoL) {
+                state = "Тіло плаває у товщі рідини (нейтральна плавучість)";
+                submergedVol = V;
+                archF = gravityF;
+            } else {
+                state = "Тіло тоне";
+                submergedVol = V;
+                archF = maxArchF;
+            }
+
+            const apparentWeight = gravityF - archF;
+
+            let html = `
+                <p>Маса тіла: <strong>${mass.toFixed(4)} кг</strong></p>
+                <p>Сила тяжіння: <strong>${gravityF.toFixed(4)} Н</strong></p>
+                <p>Сила Архімеда: <strong>${archF.toFixed(4)} Н</strong></p>
+                <p>Максимальна сила Архімеда: <strong>${maxArchF.toFixed(4)} Н</strong></p>
+                <p>Об'єм зануреної частини: <strong>${submergedVol.toFixed(6)} м³</strong> (${(submergedVol/V*100).toFixed(1)}%)</p>
+                <p>Аппарентна вага (у рідині): <strong>${apparentWeight.toFixed(4)} Н</strong></p>
+                <p style="margin-top:10px; font-size:1.2em;">📌 Стан: <strong>${state}</strong></p>
+            `;
+
+            document.getElementById('calcResultContent').innerHTML = html;
+            document.getElementById('calcResult').style.display = 'block';
+        }
+
+        function clearCalculator() {
+            document.getElementById('calcLiquidDensity').value = 1000;
+            document.getElementById('calcBodyDensity').value = 800;
+            document.getElementById('calcVolume').value = 0.005;
+            document.getElementById('calcG').value = 9.8;
+            document.getElementById('calcResult').style.display = 'none';
+        }
+
+        // ===== TASKS =====
+        function toggleSolution(btn) {
+            const solution = btn.nextElementSibling;
+            solution.classList.toggle('show');
+            btn.textContent = solution.classList.contains('show') ? 'Сховати розв\'язок' : 'Показати розв\'язок';
+        }
+
+        // ===== TABS =====
+        function openTab(evt, tabId) {
+            document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(tb => tb.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            evt.currentTarget.classList.add('active');
+        }
+
+        // ===== ACCORDION =====
+        function toggleAccordion(header) {
+            const body = header.nextElementSibling;
+            header.classList.toggle('active');
+            body.classList.toggle('show');
+        }
+
+        // ===== QUIZ =====
+        let score = 0;
+        let answered = 0;
+        const totalQuestions = 6;
+
+        const explanations = {
+            1: "F_A = m_води · g → m_води = F_A / g = 10 / 9,8 ≈ 1,02 кг",
+            2: "При плаванні тіла сила Архімеда врівноважує силу тяжіння: F_A = mg",
+            3: "Оскільки ρ_еритроцитів (1090) > ρ_плазми (1025), еритроцити повільно осідають. Це основа аналізу ШОЕ.",
+            4: "F_A = ρ·g·V = 1000 · 9,8 · 2·10⁻³ = 19,6 Н",
+            5: "У воді на тіло діє виштовхувальна сила Архімеда, яка зменшує ефективну вагу тіла.",
+            6: "F_рез = F₁ + F₃ - F₂ = 10 + 5 - 15 = 0 Н. Тіло у рівновазі."
+        };
+
+        function checkAnswer(li, isCorrect, qNum) {
+            const options = li.parentElement.querySelectorAll('li');
+            const feedback = document.getElementById('feedback' + qNum);
+
+            options.forEach(opt => opt.classList.add('disabled'));
+
+            if (isCorrect) {
+                li.classList.add('correct');
+                score++;
+                feedback.textContent = '✅ Правильно! ' + explanations[qNum];
+                feedback.style.background = '#d5f5e3';
+                feedback.style.color = '#27ae60';
+            } else {
+                li.classList.add('incorrect');
+                options.forEach(opt => {
+                    if (opt.getAttribute('onclick').includes('true')) {
+                        opt.classList.add('correct');
+                    }
+                });
+                feedback.textContent = '❌ Неправильно. ' + explanations[qNum];
+                feedback.style.background = '#fadbd8';
+                feedback.style.color = '#e74c3c';
+            }
+
+            feedback.style.display = 'block';
+            answered++;
+
+            // Update progress
+            const progress = (answered / totalQuestions) * 100;
+            const progressBar = document.getElementById('quizProgress');
+            progressBar.style.width = progress + '%';
+            progressBar.textContent = Math.round(progress) + '%';
+
+            // Show score when all answered
+            if (answered === totalQuestions) {
+                const scoreDisplay = document.getElementById('scoreDisplay');
+                scoreDisplay.style.display = 'block';
+                let emoji, message;
+                if (score === 6) { emoji = '🏆'; message = 'Відмінно!'; }
+                else if (score >= 5) { emoji = '🌟'; message = 'Дуже добре!'; }
+                else if (score >= 4) { emoji = '👍'; message = 'Добре!'; }
+                else if (score >= 3) { emoji = '📚'; message = 'Задовільно. Повторіть теорію.'; }
+                else { emoji = '💪'; message = 'Потрібно повторити матеріал.'; }
+
+                document.getElementById('scoreText').innerHTML = 
+                    `<span class="emoji-large">${emoji}</span><br>${message}<br>Ваш результат: ${score} з ${totalQuestions}`;
+            }
+        }
+
+        function resetQuiz() {
+            score = 0;
+            answered = 0;
+            document.querySelectorAll('.quiz-options li').forEach(li => {
+                li.classList.remove('correct', 'incorrect', 'disabled');
+            });
+            document.querySelectorAll('.quiz-feedback').forEach(f => {
+                f.style.display = 'none';
+            });
+            document.getElementById('quizProgress').style.width = '0%';
+            document.getElementById('quizProgress').textContent = '0%';
+            document.getElementById('scoreDisplay').style.display = 'none';
+        }
+
+        // Smooth scroll for navigation
+        document.querySelectorAll('.nav a').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+    </script>
+</body>
+</html>
